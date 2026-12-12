@@ -41,78 +41,90 @@ public class Parcel {
      */
     public Parcel(String id, double weight, double length, double width,
                   double height, int daysInDepot) throws InvalidParcelDataException {
-        // TODO: implement this constructor as described in the Javadoc above.
+        if (id == null || !ID_PATTERN.matcher(id).matches()) {
+            throw new InvalidParcelDataException("Invalid parcel ID: " + id);
+        }
+        if (!(weight > 0.0) || Double.isInfinite(weight)
+                || !(length > 0.0) || Double.isInfinite(length)
+                || !(width > 0.0) || Double.isInfinite(width)
+                || !(height > 0.0) || Double.isInfinite(height)) {
+            throw new InvalidParcelDataException(
+                    "Weight and dimensions must be finite and greater than zero");
+        }
+        if (daysInDepot < 0) {
+            throw new InvalidParcelDataException("Days in depot must not be negative");
+        }
+
+        this.id = id;
+        this.weight = weight;
+        this.length = length;
+        this.width = width;
+        this.height = height;
+        this.daysInDepot = daysInDepot;
+        this.collected = false;
     }
 
     /**
      * @return the parcel ID
      */
     public String getId() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return id;
     }
 
     /**
      * @return the parcel weight
      */
     public double getWeight() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return weight;
     }
 
     /**
      * @return the parcel length
      */
     public double getLength() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return length;
     }
 
     /**
      * @return the parcel width
      */
     public double getWidth() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return width;
     }
 
     /**
      * @return the parcel height
      */
     public double getHeight() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return height;
     }
 
     /**
      * @return the number of days the parcel has been in the depot
      */
     public int getDaysInDepot() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0; // placeholder so that the class compiles: replace it
+        return daysInDepot;
     }
 
     /**
      * @return true if the parcel has been collected
      */
     public boolean isCollected() {
-        // TODO: implement this method as described in the Javadoc above.
-        return false; // placeholder so that the class compiles: replace it
+        return collected;
     }
 
     /**
      * @param collected the new collected status of the parcel
      */
     public void setCollected(boolean collected) {
-        // TODO: implement this method as described in the Javadoc above.
+        this.collected = collected;
     }
 
     /**
      * @return the volume of the parcel (length x width x height)
      */
     public double getVolume() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0.0; // placeholder so that the class compiles: replace it
+        return length * width * height;
     }
 
     /**
@@ -123,8 +135,14 @@ public class Parcel {
      */
     @Override
     public boolean equals(Object o) {
-        // TODO: implement this method as described in the Javadoc above.
-        return false; // placeholder so that the class compiles: replace it
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Parcel)) {
+            return false;
+        }
+        Parcel parcel = (Parcel) o;
+        return id.equals(parcel.id);
     }
 
     /**
@@ -132,8 +150,7 @@ public class Parcel {
      */
     @Override
     public int hashCode() {
-        // TODO: implement this method as described in the Javadoc above.
-        return 0; // placeholder so that the class compiles: replace it
+        return id.hashCode();
     }
 
     /**
@@ -142,7 +159,8 @@ public class Parcel {
      */
     @Override
     public String toString() {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        return "Parcel{id='" + id + "', weight=" + weight
+                + ", length=" + length + ", width=" + width + ", height=" + height
+                + ", daysInDepot=" + daysInDepot + ", collected=" + collected + "}";
     }
 }
