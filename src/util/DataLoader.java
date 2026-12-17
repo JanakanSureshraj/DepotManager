@@ -46,8 +46,37 @@ public final class DataLoader {
      *                                    fields, or holds invalid parcel data
      */
     public static List<Parcel> loadParcels(String filePath) throws IOException, InvalidParcelDataException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Parcel> parcels = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                String trimmedLine = line.trim();
+                if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
+                    continue;
+                }
+
+                String[] fields = trimmedLine.split(",", -1);
+                if (fields.length != 6) {
+                    throw new InvalidParcelDataException(
+                            "Line " + lineNumber + " must contain exactly six fields");
+                }
+                for (int i = 0; i < fields.length; i++) {
+                    fields[i] = fields[i].trim();
+                }
+
+                try {
+                    parcels.add(new Parcel(fields[0], Double.parseDouble(fields[1]),
+                            Double.parseDouble(fields[2]), Double.parseDouble(fields[3]),
+                            Double.parseDouble(fields[4]), Integer.parseInt(fields[5])));
+                } catch (NumberFormatException e) {
+                    throw new InvalidParcelDataException(
+                            "Invalid number on parcel file line " + lineNumber + ": " + e.getMessage());
+                }
+            }
+        }
+        return parcels;
     }
 
     /**
@@ -60,7 +89,34 @@ public final class DataLoader {
      *                     three fields
      */
     public static List<Customer> loadCustomers(String filePath) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
-        return null; // placeholder so that the class compiles: replace it
+        List<Customer> customers = new ArrayList<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = reader.readLine()) != null) {
+                lineNumber++;
+                String trimmedLine = line.trim();
+                if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
+                    continue;
+                }
+
+                String[] fields = trimmedLine.split(",", -1);
+                if (fields.length != 3) {
+                    throw new IOException(
+                            "Line " + lineNumber + " must contain exactly three fields");
+                }
+                for (int i = 0; i < fields.length; i++) {
+                    fields[i] = fields[i].trim();
+                }
+
+                try {
+                    customers.add(new Customer(Integer.parseInt(fields[0]), fields[1], fields[2]));
+                } catch (IllegalArgumentException e) {
+                    throw new IOException(
+                            "Invalid customer data on line " + lineNumber + ": " + e.getMessage(), e);
+                }
+            }
+        }
+        return customers;
     }
 }
