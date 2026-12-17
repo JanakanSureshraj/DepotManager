@@ -13,7 +13,6 @@ import model.Worker;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 
@@ -50,6 +49,54 @@ public final class ReportWriter {
      * @throws IOException if the file cannot be written
      */
     public static void writeReport(String filePath, ParcelMap parcelMap) throws IOException {
-        // TODO: implement this method as described in the Javadoc above.
+        List<Parcel> parcels = parcelMap.getAllParcels();
+        Worker worker = new Worker("Report");
+        String lineSeparator = System.lineSeparator();
+        StringBuilder report = new StringBuilder();
+        int collectedCount = 0;
+        int uncollectedCount = 0;
+        double totalFees = 0.0;
+
+        report.append("=== END OF DAY REPORT ===").append(lineSeparator)
+                .append("COLLECTED PARCELS:").append(lineSeparator);
+        for (Parcel parcel : parcels) {
+            if (parcel.isCollected()) {
+                double fee = worker.calculateFee(parcel);
+                totalFees += fee;
+                collectedCount++;
+                report.append(parcel.getId()).append(", fee £").append(fee)
+                        .append(lineSeparator);
+            }
+        }
+        if (collectedCount == 0) {
+            report.append("(none)").append(lineSeparator);
+        }
+
+        report.append("UNCOLLECTED PARCELS:").append(lineSeparator);
+        for (Parcel parcel : parcels) {
+            if (!parcel.isCollected()) {
+                uncollectedCount++;
+                report.append(parcel.getId()).append(", weight ").append(parcel.getWeight())
+                        .append(", dimensions ").append(parcel.getLength()).append(" x ")
+                        .append(parcel.getWidth()).append(" x ").append(parcel.getHeight())
+                        .append(", days in depot ").append(parcel.getDaysInDepot())
+                        .append(lineSeparator);
+            }
+        }
+        if (uncollectedCount == 0) {
+            report.append("(none)").append(lineSeparator);
+        }
+
+        totalFees = Math.round(totalFees * 100.0) / 100.0;
+        report.append("SUMMARY:").append(lineSeparator)
+                .append("Total parcels: ").append(parcels.size()).append(lineSeparator)
+                .append("Collected: ").append(collectedCount).append(lineSeparator)
+                .append("Uncollected: ").append(uncollectedCount).append(lineSeparator)
+                .append("Total fees collected: £").append(totalFees).append(lineSeparator);
+
+        try (OutputStreamWriter writer = new OutputStreamWriter(
+                new FileOutputStream(filePath), StandardCharsets.UTF_8)) {
+            writer.write(report.toString());
+        }
     }
 }
