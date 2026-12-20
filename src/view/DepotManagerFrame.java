@@ -33,7 +33,30 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      * @param controller the application's controller
      */
     public DepotManagerFrame(DepotController controller) {
-        // TODO: implement this constructor as described in the Javadoc above.
+        if (controller == null) {
+            throw new IllegalArgumentException("Controller must not be null");
+        }
+        this.controller = controller;
+
+        setTitle("Depot Manager");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout(12, 12));
+
+        JPanel listsPanel = new JPanel(new GridLayout(1, 2, 12, 0));
+        listsPanel.add(parcelListPanel);
+        listsPanel.add(customerQueuePanel);
+        add(listsPanel, BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new BorderLayout(8, 8));
+        bottomPanel.add(processingPanel, BorderLayout.CENTER);
+        bottomPanel.add(new ControlPanel(controller, processingPanel), BorderLayout.SOUTH);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        controller.addListener(this);
+        onDepotUpdated();
+        setMinimumSize(new Dimension(700, 500));
+        setSize(900, 650);
+        setLocationByPlatform(true);
     }
 
     /**
@@ -42,6 +65,20 @@ public class DepotManagerFrame extends JFrame implements DepotController.DepotLi
      */
     @Override
     public void onDepotUpdated() {
-        // TODO: implement this method as described in the Javadoc above.
+        if (SwingUtilities.isEventDispatchThread()) {
+            refreshPanels();
+        } else {
+            SwingUtilities.invokeLater(new Runnable() {
+                @Override
+                public void run() {
+                    refreshPanels();
+                }
+            });
+        }
+    }
+
+    private void refreshPanels() {
+        parcelListPanel.refresh(controller.getParcelMap());
+        customerQueuePanel.refresh(controller.getCustomerQueue());
     }
 }

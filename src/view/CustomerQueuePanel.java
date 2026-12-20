@@ -25,7 +25,10 @@ public class CustomerQueuePanel extends JPanel {
      * Creates the panel that lists the customers waiting in the queue.
      */
     public CustomerQueuePanel() {
-        // TODO: implement this constructor as described in the Javadoc above.
+        setLayout(new BorderLayout(8, 8));
+        setBorder(BorderFactory.createTitledBorder("Customer Queue"));
+        queueList.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        add(new JScrollPane(queueList), BorderLayout.CENTER);
     }
 
     /**
@@ -35,6 +38,16 @@ public class CustomerQueuePanel extends JPanel {
      * @param customerQueue the queue to display
      */
     public void refresh(CustomerQueue customerQueue) {
-        // TODO: implement this method as described in the Javadoc above.
+        listModel.clear();
+        if (customerQueue == null) {
+            return;
+        }
+
+        List<Customer> customers = customerQueue.getQueueSnapshot();
+        for (Customer customer : customers) {
+            listModel.addElement(customer.getSequenceNumber() + " | "
+                    + customer.getName() + " | Parcel "
+                    + customer.getParcelId());
+        }
     }
 }
