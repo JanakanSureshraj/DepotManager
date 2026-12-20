@@ -8,10 +8,12 @@ package app;
 
 import controller.DepotController;
 import model.CustomerQueue;
+import model.InvalidParcelDataException;
 import model.ParcelMap;
 import model.Worker;
 import view.DepotManagerFrame;
 
+import java.io.IOException;
 import javax.swing.*;
 
 /** Application entry point: wires up the model, controller and view. */
@@ -27,6 +29,29 @@ public class DepotManagerApp {
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
-        // TODO: implement this method as described in the Javadoc above.
+        ParcelMap parcelMap = new ParcelMap();
+        CustomerQueue customerQueue = new CustomerQueue();
+        Worker worker = new Worker("Depot Worker");
+        DepotController controller = new DepotController(parcelMap, customerQueue, worker);
+
+        try {
+            controller.loadParcelsFromFile("data/parcels.txt");
+        } catch (IOException | InvalidParcelDataException exception) {
+            System.err.println("Warning: could not load parcel data: " + exception.getMessage());
+        }
+
+        try {
+            controller.loadCustomersFromFile("data/customers.txt");
+        } catch (IOException exception) {
+            System.err.println("Warning: could not load customer data: " + exception.getMessage());
+        }
+
+        SwingUtilities.invokeLater(new Runnable() {
+            @Override
+            public void run() {
+                DepotManagerFrame frame = new DepotManagerFrame(controller);
+                frame.setVisible(true);
+            }
+        });
     }
 }
